@@ -36,3 +36,12 @@ Check the known architectures on the development machine:
 i386
 armhf
 ```
+
+### Install build tools
+
+What you need for compiling and crosscompiling:
+
+```sh
+sudo apt update
+sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cmake libtool libtool-bin autoconf autogen
+```
