@@ -1,13 +1,18 @@
+## Where to start
+
+You have two options to try the RIAPS framework:
+
+* Use the pre-built virtual machine :excalamtion: LINK :exclamation:
+* Build your own development environment
+
 ## Prepare the development environment
 
 Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to carefully install the dependencies (including the libraries of the target architecture). The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications for `amd64` and `armhf`.
 
-### Where to start
+### What you need to start
 
-This is what you need for:
-
-* Linux. This instruction is based on Ubuntu 18.04.
-* Optionally an `armhf` device (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test your apps on the development machine, but as you may know this framework targets rapid application development in distributed environments. It is more fun to try your applications on multiple `armhf` devices and then test RIAPS features (like fault tolerance or distributed coordination).
+* Linux. This instruction is based on Ubuntu 18.04 and we recommend to use this distribution since RIAPS heavily depends on multiarch libraries from ubuntu apt repositories.
+* Optionally few `armhf` devices (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test your apps on the development machine, but this framework targets rapid application development in distributed environments. It is more fun to try your applications on multiple `armhf` devices and then test RIAPS features (like fault tolerance or distributed coordination).
 
 ### Add `armhf` repositories to apt sources
 
@@ -48,7 +53,7 @@ What you need for compiling and crosscompiling:
 
 ```sh
 sudo apt update
-sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cmake libtool libtool-bin autoconf autogen
+sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cmake libtool libtool-bin autoconf autogen git python3-pip
 ```
 
 ### Install RIAPS dependencies from apt repository
@@ -58,12 +63,13 @@ sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cm
 * [OpenDHT](https://github.com/savoirfairelinux/opendht)
 * [CZMQ](http://czmq.zeromq.org/)
 * [Cap'n Proto](https://capnproto.org/)
+* [LMDB](https://github.com/LMDB/lmdb)
 * libpython3.6-dev (if python actor is used, not required in standalone mode)
 
 The following libraries can be installed from the apt repositories (note that few of them install the `armhf` version too, this is for the crosscompile support):  
 
 ```sh
-sudo apt install byacc flex python3-dev libboost-dev libpython3.6-dev cython3   \
+sudo apt install byacc flex python3-dev libboost-dev libpython3.6-dev           \
                  python3-setuptools libncurses5-dev libreadline-dev nettle-dev  \
                  libpcap-dev libzmq5 libzmq3-dev libsystemd-dev                 \
                  libpython3.6-dev:armhf libncurses5-dev:armhf libzmq3-dev:armhf \
@@ -73,10 +79,10 @@ sudo apt install byacc flex python3-dev libboost-dev libpython3.6-dev cython3   
 
 ### Install the remaining dependencies
 
-Since not all the dependencies enjoy the multi architecture support, we pre-built and packed the missing libraries in one `.deb` file. Download and install [riaps-externals-amd64.deb](https://github.com/RIAPS/riaps-externals/releases) on your development machine.
+Since not all the dependencies enjoy the multi architecture support, we pre-built the missing libraries and packed into one `.deb` file. Download and install [riaps-externals-amd64.deb](https://github.com/RIAPS/riaps-externals/releases) on your development machine.
 
 About the contents of the `riaps-externals`, please check the [readme](https://github.com/RIAPS/riaps-externals).
 
 ### What's next
 
-At this point all the `riaps-core` dependencies are installed. The next step is to install (or build&&install) the `riaps-core`.
+At this point all the `riaps-core` dependencies are installed. The next step is to install (or build and install) the `riaps-core`.
