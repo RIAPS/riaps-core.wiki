@@ -1,3 +1,3 @@
-# Prepare the development environment
+## Prepare the development environment
 
-Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. 
+Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to carefully install the dependencies (including the libraries of the target architecture). The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications.
