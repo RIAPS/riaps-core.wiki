@@ -58,7 +58,7 @@ sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cm
 * [OpenDHT](https://github.com/savoirfairelinux/opendht)
 * [CZMQ](http://czmq.zeromq.org/)
 * [Cap'n Proto](https://capnproto.org/)
-* libpython3.6-dev
+* libpython3.6-dev (if python actor is used, not required in standalone mode)
 
 The following libraries can be installed from the apt repositories (note that few of them install the `armhf` version too, this is for the crosscompile support):  
 
@@ -73,6 +73,10 @@ sudo apt install byacc flex python3-dev libboost-dev libpython3.6-dev cython3   
 
 ### Install the remaining dependencies
 
-Since not all the dependencies enjoy the multi architecture support, we pre-built and packed the missing libraries in one `.deb` file. Download and install [riaps-externals](https://github.com/RIAPS/riaps-externals/releases).
+Since not all the dependencies enjoy the multi architecture support, we pre-built and packed the missing libraries in one `.deb` file. Download and install [riaps-externals-amd64.deb](https://github.com/RIAPS/riaps-externals/releases) on your development machine.
 
 About the contents of the `riaps-externals`, please check the [readme](https://github.com/RIAPS/riaps-externals).
+
+### What's next
+
+At this point all the `riaps-core` dependencies are installed. The next step is to install (or build&&install) the `riaps-core`.
