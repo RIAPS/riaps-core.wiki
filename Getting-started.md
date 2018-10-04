@@ -1,16 +1,16 @@
 ## Prepare the development environment
 
-Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to carefully install the dependencies (including the libraries of the target architecture). The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications.
+Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to carefully install the dependencies (including the libraries of the target architecture). The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications for `amd64` and `armhf`.
 
 ### Where to start
 
 This is what you need for:
 * Linux. This instruction is based on Ubuntu 18.04.
-* Optionally an armhf device (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test your apps on the development machine, but as may know this framework targets application development in distributed environments. It is more fun to try your applications on multiple armhf devices and then test the fault tolerance features of RIAPS.
+* Optionally an `armhf` device (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test your apps on the development machine, but as you may know this framework targets rapid application development in distributed environments. It is more fun to try your applications on multiple `armhf` devices and then test RIAPS features (like fault tolerance or distributed coordination).
 
-### Add armhf repositories to apt sources
+### Add `armhf` repositories to apt sources
 
-RIAPS has tons of dependencies, but thanks to the multi architecture support in Ubuntu, lot of the dependencies can be installed from the apt repositories. By default, the armhf repositories are not in the apt source list, you have to add and tag them (with the corresponding architecture). Edit the apt source list:
+RIAPS has tons of dependencies, but thanks to the multi architecture support in Ubuntu, lot of the dependencies can be installed from the apt repositories. By default, the `armhf` repositories are not in the apt source list, you have to add and tag them (with the corresponding architecture). Edit the apt source list:
 
 ```sh
 sudo nano /etc/apt/sources.list
@@ -28,4 +28,11 @@ deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports/ bionic-updates main unive
 Add the armhf architecture to the system:
 ```sh
 sudo dpkg --add-architecture armhf
+```
+
+Check the known architectures on the development machine:
+```sh
+~$ dpkg --print-foreign-architectures 
+i386
+armhf
 ```
