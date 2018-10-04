@@ -24,3 +24,8 @@ deb [arch=i386,amd64] http://security.ubuntu.com/ubuntu bionic-security multiver
 deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports/ bionic main universe multiverse
 deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports/ bionic-updates main universe multiverse
 ```
+
+Add the armhf architecture to the system:
+```sh
+sudo dpkg --add-architecture armhf
+```
