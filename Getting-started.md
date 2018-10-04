@@ -53,13 +53,26 @@ sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cm
 
 ### Install RIAPS dependencies from apt repository
 
+`riaps-core` has the following dependencies:
+
+* [OpenDHT](https://github.com/savoirfairelinux/opendht)
+* [CZMQ](http://czmq.zeromq.org/)
+* [Cap'n Proto](https://capnproto.org/)
+* libpython3.6-dev
+
+The following libraries can be installed from the apt repositories (note that few of them install the `armhf` version too, this is for the crosscompile support):  
+
 ```sh
-sudo apt install byacc flex python3-dev pkg-config libtool libtool-bin build-essential autoconf    \
-                 libboost-dev autogen libpython3-dev cython3 python3-setuptools libncurses5-dev    \
-                 libreadline-dev nettle-dev libpcap-dev libpython3-dev:armhf libncurses5-dev:armhf \
-                 libreadline-dev:armhf nettle-dev:armhf libgnutls28-dev:armhf libpcap-dev:armhf
+sudo apt install byacc flex python3-dev libboost-dev libpython3.6-dev cython3   \
+                 python3-setuptools libncurses5-dev libreadline-dev nettle-dev  \
+                 libpcap-dev libzmq5 libzmq3-dev libsystemd-dev                 \
+                 libpython3.6-dev:armhf libncurses5-dev:armhf libzmq3-dev:armhf \
+                 libreadline-dev:armhf nettle-dev:armhf libpcap-dev:armhf       \
+                 libsystemd-dev:armhf libuuid1:armhf liblz4-1:armhf
 ```
 
 ### Install the remaining dependencies
 
-Since not all the dependencies enjoy the multi architecture support, we pre-built and packed them in one `.deb` file. Donwload and install [riaps-externals](https://github.com/RIAPS/riaps-externals/releases).
+Since not all the dependencies enjoy the multi architecture support, we pre-built and packed the missing libraries in one `.deb` file. Download and install [riaps-externals](https://github.com/RIAPS/riaps-externals/releases).
+
+About the contents of the `riaps-externals`, please check the [readme](https://github.com/RIAPS/riaps-externals).
