@@ -2,17 +2,17 @@
 
 You have two options to try the RIAPS framework:
 
-* Use the pre-built virtual machine :excalamtion: LINK :exclamation:
+* Use the pre-built virtual machine, where every dependency is pre-installed :exclamation: LINK :exclamation:
 * Build your own development environment
 
 ## Prepare the development environment
 
-Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to carefully install the dependencies (including the libraries of the target architecture). The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications for `amd64` and `armhf`.
+Configuration of the development environment is crucial especially if you want to compile your apps targeting other architectures than the development machine. RIAPS is prepared to support multiple target architectures, but you have to install the dependencies (including the libraries of the target architecture) carefully. The following steps describe how to set up your development machine to compile and crosscompile RIAPS applications for `amd64` and `armhf` architectures.
 
 ### What you need to start
 
 * Linux. This instruction is based on Ubuntu 18.04 and we recommend to use this distribution since RIAPS heavily depends on multiarch libraries from ubuntu apt repositories.
-* Optionally few `armhf` devices (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test your apps on the development machine, but this framework targets rapid application development in distributed environments. It is more fun to try your applications on multiple `armhf` devices and then test RIAPS features (like fault tolerance or distributed coordination).
+* Optionally few `armhf` devices (e.g.: [BeagleBone Black](https://beagleboard.org/black)), where you can try our/your applications. Of course you can test the apps on the development machine, but this framework targets rapid application development in distributed environments. It is more fun to try your applications on multiple `armhf` devices and then test RIAPS features (like fault tolerance or distributed coordination).
 
 ### Add `armhf` repositories to apt sources
 
@@ -22,12 +22,12 @@ RIAPS has tons of dependencies, but thanks to the multi architecture support in 
 sudo nano /etc/apt/sources.list
 ```
 
-Make sure that the following repositories AND tags are in the list:
+Make sure that the following repositories (with the corresponding tags) are in the list:
 
 ```sh
 deb [arch=i386,amd64] http://us.archive.ubuntu.com/ubuntu/ bionic restricted main universe multiverse
-deb [arch=amd64,i386] http://us.archive.ubuntu.com/ubuntu/ bionic-updates universe restricted multiverse main
-deb [arch=amd64,i386] http://us.archive.ubuntu.com/ubuntu/ bionic-backports main restricted universe multiverse
+deb [arch=i386,amd64] http://us.archive.ubuntu.com/ubuntu/ bionic-updates universe restricted multiverse main
+deb [arch=i386,amd64] http://us.archive.ubuntu.com/ubuntu/ bionic-backports main restricted universe multiverse
 deb [arch=i386,amd64] http://security.ubuntu.com/ubuntu bionic-security multiverse main restricted universe
 deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports/ bionic main universe multiverse
 deb [arch=armhf] http://ports.ubuntu.com/ubuntu-ports/ bionic-updates main universe multiverse
@@ -85,4 +85,4 @@ About the contents of the `riaps-externals`, please check the [readme](https://g
 
 ### What's next
 
-At this point all the `riaps-core` dependencies are installed. The next step is to install (or build and install) the `riaps-core`.
+At this point all the `riaps-core` dependencies are installed. The next step is to install (or build and install) the `riaps-core` itself.
