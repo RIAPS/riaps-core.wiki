@@ -1,0 +1,1 @@
+ComponentBase <|- {ComponentNameBase} <|- {ComponentName} - handlers

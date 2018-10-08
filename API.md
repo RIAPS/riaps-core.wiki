@@ -18,11 +18,71 @@ The C++ message handler will be:
 virtual void OnValue(messages::ValueMsgType::Reader& msg, riaps::ports::PortBase* port) override;
 ```
 
-RIAPS uses [Cap'n Proto](https://capnproto.org/) for serializing/deserializing messages. The `ValueMsgType::Reader` in the handler is a Cap'n Proto object. The `PortBase` pointer encapsulates the RIAPS port, where the message arrived.
+RIAPS uses [Cap'n Proto](https://capnproto.org/) for serializing/deserializing messages. The `msg` argument (`ValueMsgType::Reader`) is a Cap'n Proto object and contains the received message. The `PortBase` pointer encapsulates the RIAPS port, where the message arrived.
 
 ### Timers
 
-### Send/Recv Messages
+Timers are defined in the application model file with `name` and `period` values. Any number of timers can be defined and they belong to the component. Timers run in the background and sending a message in every `period`. The following code defines a timer, where the `clock` is the name of the timer and it sends a message in every 5th second to the component:
+
+```sh
+component C {
+    timer clock 5000; // millisecond
+}
+```
+
+Handling a timer event is very similar to the regular message handlers, the arguments are different, but the philosophy is the same: a handler function must be implemented implemented in the component with a particular name. The naming convention for timers is: `On{timer_name(...)}`.
+
+The corresponding C++ timer handler is:
+
+```C++
+virtual void OnClock(riaps::ports::PortBase *port);
+```
+
+### Request/Response
+
+Behind the scenes RIAPS uses [ZeroMQ](http://zeromq.org/) for messaging. No surprise the same messaging patterns can be used in the components ([REQUEST-RESPONSE](http://zguide.zeromq.org/page:all#Ask-and-Ye-Shall-Receive), [PUBLISH-SUBSCRIBE](http://zguide.zeromq.org/page:all#Getting-the-Message-Out), [ROUTER-DEALER](http://zeromq.org/tutorials:dealer-and-router)).
+
+In ZeroMQ the REQ-REP pattern requires strict communication flow. Namely, every `send()` call must be followed by a `recv()` call on the same port. (In other words: if you call `send()` two times without calling the `recv()` between them, it is an error). In this section we show how to handle REQ-REP messaging in RIAPS.
+
+Let suppose two components are defined in the application model file with a REQ and a REP port:
+
+```sh
+component C1 {
+    timer clock 1000;
+    req query : (QueryMsg, ResponseMsg);
+}
+
+component C2 {
+    rep resp  : (QueryMsg, ResponseMsg);
+}
+```
+
+`C1` component defines a request port (`query` is the name of the port), and in the parenthesis the request message type (`QueryMsg`) and the response message type (`ResponseMsg`) are defined. `C2` defines the response pair.
+
+The following code snippet sends a message in every second and waits for the answer:
+
+```C++
+void C1::OnClock(riaps::ports::PortBase *port) {
+    component_logger()->info("{}", __func__);
+
+    // Create Cap'n Proto message
+    capnp::MallocMessageBuilder message_builder;
+    auto msg_query = message_builder.initRoot<messages::QueryMsg>();
+    msg_query.setMsg("query_text_value");
+
+    // Send the message
+    if (SendQuery(message_builder, msg_query)) {
+        // TODO: finish
+        RecvQuery();
+    } else {
+        component_logger()->error("Unable to send message");
+    }
+}
+```
+
+Note, that the above implementation blocks the execution until a `RecvQuery()` is waiting for the response. However, after the successful `Send` the `Recv` is called, so the strict send-recv flow is kept.
+
+### Publish/Subscribe
 
 ### Distributed Coordination
 

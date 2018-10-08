@@ -1,4 +1,4 @@
-## Welcome to the RIAP-CORE wiki!
+## Welcome to the RIAPS-CORE wiki!
 
 ### Introduction
 
