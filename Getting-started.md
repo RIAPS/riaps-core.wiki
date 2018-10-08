@@ -2,7 +2,7 @@
 
 You have two options to try the RIAPS framework:
 
-* Use the pre-built virtual machine, where every dependency is pre-installed :exclamation: LINK :exclamation:
+* Use the pre-built virtual machine, where every dependency is pre-installed: [VM instructions](https://github.com/RIAPS/riaps-integration/tree/master/riaps-x86runtime)
 * Build your own development environment
 
 ## Prepare the development environment
