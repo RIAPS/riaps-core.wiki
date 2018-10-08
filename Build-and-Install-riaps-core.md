@@ -8,7 +8,7 @@ sudo dpkg -i ./riaps-core-amd64.deb
 
 ## Install from apt repository
 
-You can install all the RIAPS packages from our [apt repository].(https://github.com/RIAPS/riaps.github.io/blob/develop/distro.md).
+You can install all the RIAPS packages from our [apt repository](https://github.com/RIAPS/riaps.github.io/blob/develop/distro.md).
 
 ## Build `riaps-core`
 

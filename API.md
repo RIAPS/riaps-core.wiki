@@ -59,7 +59,7 @@ component C2 {
 
 `C1` component defines a request port (`query` is the name of the port), and in the parenthesis the request message type (`QueryMsg`) and the response message type (`ResponseMsg`) are defined. `C2` defines the response pair.
 
-The following code snippet sends a message in every second and waits for the answer:
+The following code snippet sends a message in every second and waits for the answer (:exclamation: link_to_the _example_source :exclamation:):
 
 ```C++
 void C1::OnClock(riaps::ports::PortBase *port) {
@@ -81,6 +81,30 @@ void C1::OnClock(riaps::ports::PortBase *port) {
 ```
 
 Note, that the above implementation blocks the execution until a `RecvQuery()` is waiting for the response. However, after the successful `Send` the `Recv` is called, so the strict send-recv flow is kept.
+
+Another way to deal with the request-response pattern is to implement a handler for the incoming message. In this case there is no blocking between the `send` and the `recv`, but you have to keep track of the communication flow. The implementation below shows how to implement this use case:
+
+:exclamation: link_to_the _example_source :exclamation:
+
+```C++
+
+void C1::OnClock(riaps::ports::PortBase *port) {
+    component_logger()->info("{}", __func__);
+
+    // Create Cap'n Proto message
+    capnp::MallocMessageBuilder message_builder;
+    auto msg_query = message_builder.initRoot<messages::QueryMsg>();
+    msg_query.setMsg("query_text_value");
+
+    // Send the message
+    SendQuery(message_builder, msg_query);
+}
+
+// TODO: Finish
+void C1::OnQuery(messages::ResponseMsg::Reader& msg, riaps::ports::PortBase* port) {
+
+}
+```
 
 ### Publish/Subscribe
 
