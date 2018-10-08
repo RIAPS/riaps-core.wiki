@@ -1,4 +1,4 @@
-## `riaps-core` API
+## Component API
 
 ### Message Handlers
 

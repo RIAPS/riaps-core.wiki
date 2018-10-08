@@ -1,10 +1,14 @@
-* [Developing with RIAPS](Home)
-    * [Getting started](Getting-started)
-    * [Build and Install](Build-and-Install-riaps-core)
-    * [API](API)
-    * Examples
+* [Developing RIAPS C++ Components](Home)
+  * [Getting started](Getting-started)
+  * [Build and Install](Build-and-Install-riaps-core)
+  * [API Overview](API)
+  * Create message types
+  * Project Structure
+  * Examples
+    * Weather monitor
+  * Build RIAPS applications
 * Running applications
-    * amd64
-    * armhf
+  * amd64
+  * armhf
 * Advanced Topics
-    * Standalone version
+  * Standalone version
