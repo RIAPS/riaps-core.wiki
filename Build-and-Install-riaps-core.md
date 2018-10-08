@@ -18,6 +18,6 @@ Alternatively the `riaps-core` can be compiled on the development machine:
 git clone https://github.com/RIAPS/riaps-core
 mkdir riaps-core/build && cd riaps-core/build
 cmake -Darch=amd64 ../
-make -j4
+make
 make install
 ```

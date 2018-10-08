@@ -87,7 +87,6 @@ Another way to deal with the request-response pattern is to implement a handler 
 :exclamation: link_to_the _example_source :exclamation:
 
 ```C++
-
 void C1::OnClock(riaps::ports::PortBase *port) {
     component_logger()->info("{}", __func__);
 

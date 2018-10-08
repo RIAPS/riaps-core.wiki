@@ -1,1 +1,1 @@
-ComponentBase <|- {ComponentNameBase} <|- {ComponentName} - handlers
+![Object](fig_projstruct.png)
