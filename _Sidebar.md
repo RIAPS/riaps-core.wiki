@@ -3,7 +3,7 @@
   * [Build and Install](Build-and-Install-riaps-core)
   * [API Overview](API)
   * Create message types
-  * Project Structure
+  * [Project Structure](Projectstructure)
   * Examples
     * Weather monitor
   * Build RIAPS applications
