@@ -151,8 +151,7 @@ void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader 
 }
 ```
 
-REQ-REP might be not enugh flexible in several situations due to the strict `send`-`recv` flow. If your application needs more versatile request-response like message pattern please check the Query/Answer message pattern (ROUTER-DEALER in ZeroMQ).
-
+You may find the presented REQ-REP pattern is not enugh flexible in several situations due to the strict `send`-`recv` flow. If your application needs more versatile request-response like communication pattern please check the Query/Answer (ROUTER-DEALER in ZeroMQ).
 
 ### Publish/Subscribe
 
