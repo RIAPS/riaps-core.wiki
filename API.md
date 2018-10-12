@@ -126,13 +126,30 @@ void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader 
 }
 ```
 
-The `OnQuery()` is called when a message arrives on the `query` port (the arrived message is passed in the `message` argument). However, there is an error in this implementation. The execution of the handlers is synchronous, concurrent execution of the handlers cannot happen, this is not an issue here. The issue in this implementation is that the arrival time of the response messages cannot be guaranteed, thus if the `OnClock()` is ticking faster then the incoming response messages, then the strict `send`-`recv` flow is violated. One option is to call the `send()` only when the response for the previous request has already arrived:
+The `OnQuery()` is called when a message arrives on the `query` port (the arrived message is passed in the `message` argument). However, there is an error in this implementation. The execution of the handlers is synchronous, concurrent execution of the handlers cannot happen, this is not an issue here. The issue in this implementation is that the arrival time of the response messages cannot be guaranteed, thus if the `OnClock()` is ticking faster than the incoming response messages are arriving, then the strict `send`-`recv` flow is violated. One option is to call the `send()` only when the response for the previous request has already arrived:
 
 ```C++
+void ClientHandler::OnClock(riaps::ports::PortBase *port) {
+    capnp::MallocMessageBuilder message_builder;
+    auto query_message = message_builder.initRoot<messages::QueryMsg>();
+    query_message.setMsg(counter_);
+    
+    if (!has_pending_ && SendQuery(message_builder, query_message)){
+        // Set the flag, component will not sand eny message
+        // until the response.
+        has_pending_ = true;
+        component_logger()->info("To server: {}", counter_);
+    } else {
+        component_logger()->error("Couldn't send message");
+    }
+    counter_--;
+}
 
-
-
-
+void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader &message,
+                            riaps::ports::PortBase *port) {
+    has_pending_ = false;
+    component_logger()->info("From server: {}", message.getMsg());
+}
 ```
 
 ### Publish/Subscribe
