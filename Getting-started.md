@@ -53,7 +53,7 @@ What you need for compiling and crosscompiling:
 
 ```sh
 sudo apt update
-sudo apt-get install crossbuild-essential-armhf gdb-multiarch build-essential cmake libtool libtool-bin autoconf autogen git python3-pip
+sudo apt install crossbuild-essential-armhf gdb-multiarch build-essential cmake libtool libtool-bin autoconf autogen git python3-pip
 ```
 
 ### Install RIAPS dependencies from apt repository

@@ -40,68 +40,91 @@ virtual void OnClock(riaps::ports::PortBase *port);
 
 ### Request/Response
 
-Behind the scenes RIAPS uses [ZeroMQ](http://zeromq.org/) for messaging. No surprise the same messaging patterns can be used in the components ([REQUEST-RESPONSE](http://zguide.zeromq.org/page:all#Ask-and-Ye-Shall-Receive), [PUBLISH-SUBSCRIBE](http://zguide.zeromq.org/page:all#Getting-the-Message-Out), [ROUTER-DEALER](http://zeromq.org/tutorials:dealer-and-router)).
+Behind the scenes RIAPS uses [ZeroMQ](http://zeromq.org/) for messaging. No surprise the same messaging patterns can be used in the RIAPS components ([REQUEST-RESPONSE](http://zguide.zeromq.org/page:all#Ask-and-Ye-Shall-Receive), [PUBLISH-SUBSCRIBE](http://zguide.zeromq.org/page:all#Getting-the-Message-Out), [ROUTER-DEALER](http://zeromq.org/tutorials:dealer-and-router)).
 
 In ZeroMQ the REQ-REP pattern requires strict communication flow. Namely, every `send()` call must be followed by a `recv()` call on the same port. (In other words: if you call `send()` two times without calling the `recv()` between them, it is an error). In this section we show how to handle REQ-REP messaging in RIAPS.
 
 Let suppose two components are defined in the application model file with a REQ and a REP port:
 
 ```sh
-component C1 {
+component Server {
+    rep resp  : (QueryMsg, ResponseMsg);
+}
+
+component ClientBlock {
     timer clock 1000;
     req query : (QueryMsg, ResponseMsg);
 }
-
-component C2 {
-    rep resp  : (QueryMsg, ResponseMsg);
-}
 ```
 
-`C1` component defines a request port (`query` is the name of the port), and in the parenthesis the request message type (`QueryMsg`) and the response message type (`ResponseMsg`) are defined. `C2` defines the response pair.
+`ClientBlock` component defines a request port (`query` is the name of the port), and in the parenthesis the message type of the request (`QueryMsg`) and the response message type (`ResponseMsg`) are. `Server` defines the response port, which accepts messages from the request ports.
 
 The following code snippet sends a message in every second and waits for the answer (:exclamation: link_to_the _example_source :exclamation:):
 
 ```C++
-void C1::OnClock(riaps::ports::PortBase *port) {
-    component_logger()->info("{}", __func__);
-
-    // Create Cap'n Proto message
+// Timer handler, called in every sec
+void ClientBlock::OnClock(riaps::ports::PortBase *port) {
+    // Create a capnp message to be sent
     capnp::MallocMessageBuilder message_builder;
-    auto msg_query = message_builder.initRoot<messages::QueryMsg>();
-    msg_query.setMsg("query_text_value");
+    auto query_message = message_builder.initRoot<messages::QueryMsg>();
+    // The value is a counter, increased in every `OnClock()`.
+    query_message.setMsg(counter_);
+    
+    // Send the message. Returns true if the message was sent.
+    if (SendQuery(message_builder, query_message)){
+        component_logger()->info("To server: {}", counter_);
 
-    // Send the message
-    if (SendQuery(message_builder, msg_query)) {
-        // TODO: finish
-        RecvQuery();
+        // Waits for the answer.
+        // Blocks the component thread until the response.
+        reqreptutorial::messages::ResponseMsg::Reader msg;
+        if (RecvQuery(&msg)) {
+            component_logger()->info("From server: {}", msg.getMsg());
+        } else {
+            component_logger()->error("No response from the server");
+        }
     } else {
-        component_logger()->error("Unable to send message");
+        component_logger()->error("Couldn't send message");
     }
+    counter_++;
 }
 ```
 
-Note, that the above implementation blocks the execution until a `RecvQuery()` is waiting for the response. However, after the successful `Send` the `Recv` is called, so the strict send-recv flow is kept.
+Note, that the above implementation blocks the execution until a `RecvQuery()` is waiting for the response. After the successful `Send` the `Recv` is called, so the strict send-recv flow is kept.
 
-Another way to deal with the request-response pattern is to implement a handler for the incoming message. In this case there is no blocking between the `send` and the `recv`, but you have to keep track of the communication flow. The implementation below shows how to implement this use case:
+Another way to deal with the request-response pattern is to implement a handler for the incoming message. In this case there is no blocking between the `send` and the `recv`, but you have to keep track of the communication flow. The implementation below shows how to implement this use case.
 
 :exclamation: link_to_the _example_source :exclamation:
 
+Add a new component to the existing model file:
+
+```sh
+component ClientHandler {
+    timer clock 1000;
+    req query : (QueryMsg, ResponseMsg);
+}
+```
+
+`ClientHandler` component defines the same ports using the same names, the difference is in the implementation:
+
 ```C++
-void C1::OnClock(riaps::ports::PortBase *port) {
-    component_logger()->info("{}", __func__);
-
-    // Create Cap'n Proto message
+void ClientHandler::OnClock(riaps::ports::PortBase *port) {
     capnp::MallocMessageBuilder message_builder;
-    auto msg_query = message_builder.initRoot<messages::QueryMsg>();
-    msg_query.setMsg("query_text_value");
-
-    // Send the message
-    SendQuery(message_builder, msg_query);
+    auto query_message = message_builder.initRoot<messages::QueryMsg>();
+    query_message.setMsg(counter_);
+    
+    // No Recv() call after the Send(), the component thread is not blocked
+    if (SendQuery(message_builder, query_message)){
+        component_logger()->info("To server: {}", counter_);
+    } else {
+        component_logger()->error("Couldn't send message");
+    }
+    counter_--;
 }
 
-// TODO: Finish
-void C1::OnQuery(messages::ResponseMsg::Reader& msg, riaps::ports::PortBase* port) {
-
+// Message handler when a message arrives on the `query` port
+void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader &message,
+                            riaps::ports::PortBase *port) {
+    component_logger()->info("From server: {}", message.getMsg());
 }
 ```
 

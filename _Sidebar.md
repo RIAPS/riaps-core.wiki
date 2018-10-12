@@ -1,6 +1,10 @@
 * [Developing RIAPS C++ Components](Home)
   * [Getting started](Getting-started)
   * [Build and Install](Build-and-Install-riaps-core)
+  * Setting up your IDE
+    * Eclipse
+    * CLion
+    * vscode
   * [API Overview](API)
   * Create message types
   * Project Structure
