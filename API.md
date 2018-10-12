@@ -135,8 +135,7 @@ void ClientHandler::OnClock(riaps::ports::PortBase *port) {
     query_message.setMsg(counter_);
     
     if (!has_pending_ && SendQuery(message_builder, query_message)){
-        // Set the flag, component will not sand eny message
-        // until the response.
+        // Set the flag, component will not send any message until the response.
         has_pending_ = true;
         component_logger()->info("To server: {}", counter_);
     } else {
@@ -152,7 +151,12 @@ void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader 
 }
 ```
 
+REQ-REP might be not enugh flexible in several situations due to the strict `send`-`recv` flow. If your application needs more versatile request-response like message pattern please check the Query/Answer message pattern (ROUTER-DEALER in ZeroMQ).
+
+
 ### Publish/Subscribe
+
+### Query/Answer
 
 ### Distributed Coordination
 
