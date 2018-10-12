@@ -7,7 +7,7 @@
     * vscode
   * [API Overview](API)
   * Create message types
-  * Project Structure
+  * [Project Structure](Project-structure)
   * Examples
     * Weather monitor
   * Build RIAPS applications
