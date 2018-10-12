@@ -126,6 +126,15 @@ void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader 
 }
 ```
 
+The `OnQuery()` is called when a message arrives on the `query` port (the arrived message is passed in the `message` argument). However, there is an error in this implementation. The execution of the handlers is synchronous, concurrent execution of the handlers cannot happen, this is not an issue here. The issue in this implementation is that the arrival time of the response messages cannot be guaranteed, thus if the `OnClock()` is ticking faster then the incoming response messages, then the strict `send`-`recv` flow is violated. One option is to call the `send()` only when the response for the previous request has already arrived:
+
+```C++
+
+
+
+
+```
+
 ### Publish/Subscribe
 
 ### Distributed Coordination
