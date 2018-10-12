@@ -133,7 +133,7 @@ void ClientHandler::OnClock(riaps::ports::PortBase *port) {
     capnp::MallocMessageBuilder message_builder;
     auto query_message = message_builder.initRoot<messages::QueryMsg>();
     query_message.setMsg(counter_);
-    
+
     if (!has_pending_ && SendQuery(message_builder, query_message)){
         // Set the flag, component will not send any message until the response.
         has_pending_ = true;
