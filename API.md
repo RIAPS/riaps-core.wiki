@@ -2,7 +2,7 @@
 
 ### Message Handlers
 
-Message handlers play central role in RIAPS applications. Message handlers are C++ functions and they called when a given type of message arrived to the `ComponentBase`. The name of the message handler is derived from the name of the port (defined in the RIAPS model file :exclamation: LINK :exclamation:) where the message arrived. The naming convention for the message handler is: `On{port_name}(...)`. For example, if a component defines a subscriber port with tha name `value` and type `ValueMsgType`:
+Message handlers play central role in RIAPS components. Message handlers are C++ functions and they called when a given type of message arrived to the `ComponentBase`. The name of the message handler is derived from the name of the port (defined in the RIAPS model file :exclamation: LINK :exclamation:) where the message arrived. The naming convention for the message handler is: `On{port_name}()`. For example, if a component defines a subscriber port with the name `value` and incoming message type is `ValueMsgType`:
 
 ```sh
 component C {
@@ -13,8 +13,17 @@ component C {
 The C++ message handler will be:
 
 ```C++
-virtual void OnValue(messages::ValueMsgType::Reader& msg, riaps::ports::PortBase* port) override;
+virtual void OnValue();
 ```
+
+The incoming message is not read from the port buffer, the read must be called explicitly in the handler function:
+
+```C++
+virtual void OnValue() {
+    auto [msg, err] = RecvValue();
+}
+```
+
 
 RIAPS uses [Cap'n Proto](https://capnproto.org/) for serializing/deserializing messages. The `msg` argument (`ValueMsgType::Reader`) is a Cap'n Proto object and contains the received message. The `PortBase` pointer encapsulates the RIAPS port, where the message arrived.
 
