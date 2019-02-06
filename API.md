@@ -24,6 +24,21 @@ virtual void OnValue() {
 }
 ```
 
+The naming convention of the `Recv()` is deducted from the name of the port: `Recv{port_name}()`. The return type is `std::tuple<MessageReader, PortError>`. In the example above, the tuple elements are mapped to `msg` and `err` variables (C++17).
+
+The `err` variable contains the error code if any error (e.g.: read timeout) occurred during the receive. The error codes are coming from the ZMQ API ([ZMQ errno](http://api.zeromq.org/4-1:zmq-recv)). The `PortError` class overloads the `operator bool()`, thus the appropriate way to check if there is any error:
+
+```C++
+virtual void OnValue() {
+    auto [msg, err] = RecvValue();
+    if (!err) {
+        // No error, the message was read successfully
+    } else {
+        // Error, log the error code
+        component_logger()->warn("Recv() error in {}, errorcode: ", __func__, err.error_code());
+    }
+}
+```
 
 RIAPS uses [Cap'n Proto](https://capnproto.org/) for serializing/deserializing messages. The `msg` argument (`ValueMsgType::Reader`) is a Cap'n Proto object and contains the received message. The `PortBase` pointer encapsulates the RIAPS port, where the message arrived.
 
