@@ -64,10 +64,6 @@ struct ExampleMessage {
 };
 ```
 
-
-
-### Send Message
-
 ### Timers
 
 Timers are defined in the application model file with `name` and `period` values. Any number of timers can be defined and they belong to the component. Timers run in the background and sending a message in every `period`. The following code defines a timer, where the `clock` is the name of the timer and it sends a message in every 5th second to the component:
@@ -85,6 +81,10 @@ The corresponding C++ timer handler is:
 ```C++
 virtual void OnClock(riaps::ports::PortBase *port);
 ```
+
+### Send Message
+
+Strongly-typed `Send()` functions are generated for each message structure. The naming convention of the `Send()` is deducted from the name of the port: `Send{port_name}()`. The return type is `PortError`. The following model 
 
 ### Request/Response
 
