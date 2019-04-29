@@ -2,7 +2,7 @@
 
 ### Message Handlers
 
-Message handlers play central role in RIAPS components. Message handlers are C++ functions and they called when a given type of message arrived to the `ComponentBase`. The name of the message handler is derived from the name of the port (defined in the RIAPS model file :exclamation: LINK :exclamation:) where the message arrived. The naming convention for the message handler is: `On{port_name}()`. For example, if a component defines a subscriber port with the name `value` and incoming message type is `ValueMsgType`:
+Message handlers play central role in RIAPS components. Message handlers are C++ functions and they called when a given type of message arrived to the `ComponentBase`. The name of the message handler is derived from the name of the port (defined in the [RIAPS model](https://riaps.github.io/tutorials/models.html) file) where the message arrived. The naming convention for the message handler is: `On{port_name}()`. For example, if a component defines a subscriber port with the name `value` and incoming message type is `ValueMsgType`:
 
 ```sh
 component C {
