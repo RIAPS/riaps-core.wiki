@@ -84,7 +84,26 @@ virtual void OnClock(riaps::ports::PortBase *port);
 
 ### Send Message
 
-Strongly-typed `Send()` functions are generated for each message structure. The naming convention of the `Send()` is deducted from the name of the port: `Send{port_name}()`. The return type is `PortError`. The following model 
+Strongly-typed `Send()` functions are generated for each message structure. The naming convention of the `Send()` is deducted from the name of the port: `Send{port_name}()`. The return type is `PortError`. The following model defines a component with a publisher port, the code below shows how to send a message and handle the errors.
+
+```sh
+component C {
+    timer clock 1000;
+    pub value : ValueMessage;
+}
+```
+
+```C++
+void C:OnClock() {
+    auto time = RecvClock();
+    MessageBuilder<messages::ValueMessage> builder;
+    builder->setValue(42);
+    auto error = SendValue(builder);
+    if (error) {
+        component_logger()->warn("Error sending message: {}, errorcode: {}", __func__, error.error_code());
+    }
+}
+```
 
 ### Request/Response
 
