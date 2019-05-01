@@ -126,26 +126,31 @@ component ClientBlock {
 
 `ClientBlock` component defines a request port (`query` is the name of the port), and in the parenthesis the message type of the request (`QueryMsg`) and the response message type (`ResponseMsg`) are. `Server` defines the response port, which accepts messages from the request ports.
 
-The following code snippet sends a message in every second and waits for the answer (:exclamation: link_to_the _example_source :exclamation:):
+The following code snippet sends a message in every second and waits for the answer:
 
 ```C++
 // Timer handler, called in every sec
-void ClientBlock::OnClock(riaps::ports::PortBase *port) {
+void ClientBlock::OnClock() {
+    // Read the timestamp, sent by the 'clock'
+    auto time = RecvClock();
+
     // Create a capnp message to be sent
-    capnp::MallocMessageBuilder message_builder;
-    auto query_message = message_builder.initRoot<messages::QueryMsg>();
+    riaps::MessageBuilder<QueryMsg> query_message;
     // The value is a counter, increased in every `OnClock()`.
-    query_message.setMsg(counter_);
-    
+    query_message->setMsg(counter_);
+
     // Send the message. Returns true if the message was sent.
-    if (SendQuery(message_builder, query_message)){
+    auto error = SendQuery(query_message);
+
+    // Message was sent succesfully
+    if (!error) {
         component_logger()->info("To server: {}", counter_);
 
         // Waits for the answer.
         // Blocks the component thread until the response.
-        reqreptutorial::messages::ResponseMsg::Reader msg;
-        if (RecvQuery(&msg)) {
-            component_logger()->info("From server: {}", msg.getMsg());
+        auto [answer_message, answer_error] = RecvQuery;
+        if (!answer_error) {
+            component_logger()->info("From server: {}", answer_message->getMsg().cStr());
         } else {
             component_logger()->error("No response from the server");
         }
@@ -160,8 +165,6 @@ Note, that the above implementation blocks the execution until a `RecvQuery()` i
 
 Another way to deal with the request-response pattern is to implement a handler for the incoming message. In this case there is no blocking between the `send` and the `recv`, but you have to keep track of the communication flow. The implementation below shows how to implement this use case.
 
-:exclamation: link_to_the _example_source :exclamation:
-
 Add a new component to the existing model file:
 
 ```sh
@@ -174,13 +177,16 @@ component ClientHandler {
 `ClientHandler` component defines the same ports using the same names, the difference is in the implementation:
 
 ```C++
-void ClientHandler::OnClock(riaps::ports::PortBase *port) {
-    capnp::MallocMessageBuilder message_builder;
-    auto query_message = message_builder.initRoot<messages::QueryMsg>();
-    query_message.setMsg(counter_);
-    
-    // No Recv() call after the Send(), the component thread is not blocked
-    if (SendQuery(message_builder, query_message)){
+void ClientHandler::OnClock() {
+    // Create a capnp message to be sent
+    riaps::MessageBuilder<QueryMsg> query_message;
+    // The value is a counter, increased in every `OnClock()`.
+    query_message->setMsg(counter_);
+
+    // Send the message. Returns true if the message was sent.
+    auto error = SendQuery(query_message);
+
+    if (!error){
         component_logger()->info("To server: {}", counter_);
     } else {
         component_logger()->error("Couldn't send message");
@@ -189,38 +195,48 @@ void ClientHandler::OnClock(riaps::ports::PortBase *port) {
 }
 
 // Message handler when a message arrives on the `query` port
-void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader &message,
-                            riaps::ports::PortBase *port) {
-    component_logger()->info("From server: {}", message.getMsg());
+void ClientHandler::OnQuery() {
+    auto [msg, err] = RecvQuery();
+    if (!err)
+        component_logger()->info("From server: {}", msg->getMsg().cStr());
 }
 ```
 
-The `OnQuery()` is called when a message arrives on the `query` port (the arrived message is passed in the `message` argument). However, there is an error in this implementation. The execution of the handlers is synchronous, concurrent execution of the handlers cannot happen, this is not an issue here. The issue in this implementation is that the arrival time of the response messages cannot be guaranteed, thus if the `OnClock()` is ticking faster than the incoming response messages are arriving, then the strict `send`-`recv` flow is violated. One option is to call the `send()` only when the response for the previous request has already arrived:
+The `OnQuery()` is called when a message arrives on the `query` port (the arrived message is read by the `RecQuery()`). However, there is an error in this implementation. The execution of the handlers is synchronous, concurrent execution of the handlers cannot happen, this is not a problem here. The issue in this implementation is that the arrival time of the response messages cannot be guaranteed, thus if the `OnClock()` is ticking faster than the incoming response messages are arriving, then the strict `send`-`recv` flow might be violated. One option is to call the `send()` only when the response for the previous request has already arrived:
 
 ```C++
 void ClientHandler::OnClock(riaps::ports::PortBase *port) {
-    capnp::MallocMessageBuilder message_builder;
-    auto query_message = message_builder.initRoot<messages::QueryMsg>();
-    query_message.setMsg(counter_);
+    // Create a capnp message to be sent
+    riaps::MessageBuilder<QueryMsg> query_message;
+    // The value is a counter, increased in every `OnClock()`.
+    query_message->setMsg(counter_);
 
-    if (!has_pending_ && SendQuery(message_builder, query_message)){
-        // Set the flag, component will not send any message until the response.
-        has_pending_ = true;
-        component_logger()->info("To server: {}", counter_);
-    } else {
-        component_logger()->error("Couldn't send message");
+    // If no unanswered messages (request sent, but no reply so far).
+    if (!has_pending_){
+        // Sends the message.
+        auto error = SendQuery(query_message);
+        if (!error) {
+            // Set the flag, component will not send any message until the response.
+            has_pending_ = true;
+            component_logger()->info("To server: {}", counter_);
+        }
+        else {
+            component_logger()->error("Couldn't send message");
+        }
     }
     counter_--;
 }
 
-void ClientHandler::OnQuery(const reqreptutorial::messages::ResponseMsg::Reader &message,
-                            riaps::ports::PortBase *port) {
-    has_pending_ = false;
-    component_logger()->info("From server: {}", message.getMsg());
+void ClientHandler::OnQuery() {
+    auto [msg, err] = RecvQuery();
+    if (!err) {
+        has_pending_ = false;
+        component_logger()->info("From server: {}", message->getMsg().cStr());
+    }
 }
 ```
 
-You may find the presented REQ-REP pattern is not enugh flexible in several situations due to the strict `send`-`recv` flow. If your application needs more versatile request-response like communication pattern please check the Query/Answer (ROUTER-DEALER in ZeroMQ).
+You may find the presented REQ-REP pattern is not enough flexible in several situations due to the strict `send`-`recv` flow. If your application needs more versatile request-response like communication pattern please check the Query/Answer (ROUTER-DEALER in ZeroMQ).
 
 ### Publish/Subscribe
 
