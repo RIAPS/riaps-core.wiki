@@ -6,7 +6,7 @@
     * CLion
     * vscode
   * [API Overview](API)
-  * Create message types
+  * [Create message types](Create-message-types)
   * [Project Structure](Project-structure)
   * Examples
     * Weather monitor
@@ -15,4 +15,10 @@
   * amd64
   * armhf
 * Advanced Topics
-  * Standalone version
+  * Distributed Coordination
+    * Group API
+    * Leader Election
+    * Consensus
+    * Time-Synchronized Coordinated Action
+  * Fault Management
+  * Resource Management
