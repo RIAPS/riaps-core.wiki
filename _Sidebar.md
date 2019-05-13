@@ -2,8 +2,8 @@
   * [Getting started](Getting-started)
   * [Build and Install](Build-and-Install-riaps-core)
   * Setting up your IDE
-    * Eclipse
-    * CLion
+    * [Eclipse](eclipse_cpp)
+    * [CLion](clion_cpp)
     * vscode
   * [API Overview](API)
   * [Create message types](Create-message-types)
