@@ -1,5 +1,5 @@
 * [Developing RIAPS C++ Components](Home)
-  * [Getting started](Getting-started)
+  * [Install dependencies](Install-dependencies)
   * [Build and Install](Build-and-Install-riaps-core)
   * Setting up your IDE
     * [Eclipse](eclipse_cpp)

@@ -240,6 +240,64 @@ You may find the presented REQ-REP pattern is not enough flexible in several sit
 
 ### Publish/Subscribe
 
+In contrast to the REQ-REP the PUB-SUB pattern is more flexible, since there is no strict communication flow. The publisher can `send()` a message at anytime even if the previous message wasn't even received by the subscribers. Actually, the publisher doesn't know whether the sent message reached the subscribers or not, that extra communication would contain overwhelming amount of `ACK` receipts, which would greatly decrease the publisher's performance.
+
+Let's see how the PUB-SUB pattern can be implemented in RIAPS. The following model defines three components: one publisher, two subscribers.
+
+```sh
+component PubComponent {
+    timer clock 1000;
+    pub value: PubMsg;
+}
+
+component SubComponentOne {
+    sub portone : PubMsg;
+}
+
+component SubComponentTwo {
+    sub porttwo : PubMsg;
+}
+```
+
+The `PubComponent` publishes a message in every second. Intentionally the name of the port in the subscribers is different to show that RIAPS matches the subscribers with the publishers based on the message type only, the name of the port doesn't matter at all. The implementation of the publisher (`PubComponent`) is shown below:
+
+```C++
+void PubComponent::OnClock() {
+    // Create a capnp message to be sent
+    riaps::MessageBuilder<PubMsg> value_message;
+    // The value is a counter, increased in every `OnClock()`.
+    value_message->setMsg(counter_);
+
+    // Send the message. Returns true if the message was sent.
+    auto error = SendValue(value_message);
+
+    if (!error){
+        component_logger()->info("Published: {}", counter_);
+    } else {
+        component_logger()->error("Couldn't send message");
+    }
+    counter_--;
+}
+```
+
+Note, that even if there is no error during the publish, we cannot be sure that all the subscribers received the message. If you need guaranteed publish-subscribe message delivery, then you have to add extra logic to your application (e.g.: using counters in the messages, implement resend feature in the component). The subscriber side looks very similar to implementation in the REQ-REP example:
+
+```C++
+void SubComponentOne::OnPortone() {
+    auto [msg, err] = RecvPubMsg();
+    if (!err) {
+        component_logger()->info("From publisher: {}", message->getMsg().cStr());
+    }
+}
+
+void SubComponentTwo::OnPorttwo() {
+    auto [msg, err] = RecvPubMsg();
+    if (!err) {
+        component_logger()->info("From publisher: {}", message->getMsg().cStr());
+    }
+}
+```
+
 ### Query/Answer
 
 ### Distributed Coordination
