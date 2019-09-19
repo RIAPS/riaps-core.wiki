@@ -1,4 +1,4 @@
-* [Developing RIAPS C++ Components](Home)
+* [Welcome](Home)
   * [Install dependencies](Install-dependencies)
   * [Build and Install](Build-and-Install-riaps-core)
   * Setting up your IDE
