@@ -1,1 +1,0 @@
-![Object](fig_projstruct.png)

@@ -5,15 +5,11 @@
     * [Eclipse](eclipse_cpp)
     * [CLion](clion_cpp)
     * vscode
-  * [API Overview](API)
   * [Create message types](Create-message-types)
-  * [Project Structure](Project-structure)
+  * [API Overview](API)
   * Examples
-    * Weather monitor
+    * [Weather monitor](Weather-monitor)
   * Build RIAPS applications
-* Running applications
-  * amd64
-  * armhf
 * Advanced Topics
   * Distributed Coordination
     * Group API
