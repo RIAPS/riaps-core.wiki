@@ -51,7 +51,14 @@ So far, the things went well. You defined your message structures and generated 
     // Set the fields with `->` operator
     builder->setMessageCounter(counter_++);
 
-    // TODO: timespec
+    // Current time
+    timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    
+    // Set the timestamp 'created' field in the message
+    auto created = builder->initCreated();
+    created.setSec(ts.tv_sec);
+    created.setNsec(ts.tv_nsec);
 }
 ```
 
@@ -63,10 +70,15 @@ Reading happens in very similar way, however the `MessageReader<ResponseTemp>` i
 
 ```c++
 {
+    // Type of msg will be MessageReader<ResponseTemp>
     auto [msg, err] = RecvTemp();
     if (!err) {
+        // Access the message fields using the wrapper with '->getX()'
         auto value = msg->getValue();
         timespec created;
+
+        // No wrapper here, this is a field in the message.
+        // Access the fields with '.getX()'
         created.tv_sec  = msg->getCreated().getSec();
         created.tv_nsec = msg->getCreated().getNsec();
     } else {
