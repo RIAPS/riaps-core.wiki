@@ -1,6 +1,6 @@
 * [Welcome](Home)
   * [Install dependencies](Install-dependencies)
-  * [Build and Install](Build-and-Install-riaps-core)
+  * [Install riaps-core](Install-riaps-core)
   * Setting up your IDE
     * [Eclipse](eclipse_cpp)
     * [CLion](clion_cpp)

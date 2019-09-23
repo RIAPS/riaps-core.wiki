@@ -4,7 +4,7 @@ This wiki contains useful details (mainly, but not exclusively) about the C++ co
 
 ### What is RIAPS-CORE ?
 
-The `riaps-core` package contains two major parts of the RIAPS system: (1) the _discovery service_, which maintains and propagates the available RIAPS services, (2) the _C++ component framework_, which provides access to the RIAPS features through C++. However, `riaps-core` is not alone, RIAPS is built up from several other services and modules ([details](https://riaps.github.io/)).
+The `riaps-core` package contains two major parts of the RIAPS system: (1) the _discovery service_, which maintains and propagates the addresses of the running RIAPS services, (2) the _C++ component framework_, which exposes the RIAPS features through C++. `riaps-core` is not alone, RIAPS is built up from several other services and modules ([details](https://riaps.github.io/)).
 
 ### What does the wiki page give you?
 
